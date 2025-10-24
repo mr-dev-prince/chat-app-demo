@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chatting</title>
+  </head>
+  <body>
+    <div>
+      <p>Chat App</p>
+      <div>
+        <input type="text" id="message" />
+        <button id="sendMsg">Send Message</button>
+      </div>
+      <div id="chatBox"></div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const msgInput = document.getElementById("message");
+      const sendBtn = document.getElementById("sendMsg");
+      const allMsgs = document.getElementById("chatBox");
+      const socket = io();
+
+      socket.on("connect", () => {
+        console.log("Connected to server");
+      });
+
+      socket.on("message", (message) => {
+        const p = document.createElement("p");
+        p.innerText = message;
+        p.style.color = "white";
+        p.style.background = "dodgerblue";
+        p.style.padding = "6px";
+        p.style.borderRadius = "5px";
+        p.style.width = "fit-content";
+        allMsgs.appendChild(p);
+      });
+
+      sendBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const msg = msgInput.value.trim();
+        if (msg !== "") {
+          socket.emit("user-message", msg);
+          msgInput.value = "";
+        }
+      });
+    </script>
+  </body>
+</html>
